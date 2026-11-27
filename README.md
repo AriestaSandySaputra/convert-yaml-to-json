@@ -5,12 +5,12 @@ menjadi JSON (atau `.env`).
 
 ```yaml
 app:
-  name: ${ APP_NAME | IconPay BSI VA Integrator }
+  name: ${ APP_NAME | Testing VA Integrator }
   port: ${ APP_PORT | 3000 }
 ```
 menjadi
 ```json
-{ "APP_NAME": "IconPay BSI VA Integrator", "APP_PORT": "3000" }
+{ "APP_NAME": "Testing VA Integrator", "APP_PORT": "3000" }
 ```
 
 ## Menjalankan
