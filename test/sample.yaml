@@ -1,0 +1,60 @@
+app:
+  profile: ${ APP_PROFILE | development }
+  name: ${ APP_NAME | IconPay BSI VA Integrator }
+  version: ${ APP_VERSION | 1.0.0 }
+  commit-id: ${ APP_COMMIT_ID | none }
+  graceful-timeout: ${ APP_GRACEFUL_TIMEOUT | 1m }
+  otel:
+    enable: ${ APP_OTEL_ENABLE | false }
+    otlp-endpoint: ${ APP_OTEL_OTLP | alloy.monitoring.svc.cluster.local:4317 }
+    sampler: ${ APP_OTEL_SAMPLER | NEVER }
+  data-source:
+    postgres:
+      enable: ${ APP_POSTGRES_ENABLE | true }
+      url: ${ APP_POSTGRES_URL | }
+      idle-in-transaction-timeout: ${ APP_POSTGRES_IDLE_IN_TRANSACTION_TIMEOUT | 30s }
+      statement-timeout: ${ APP_POSTGRES_STATEMENT_TIMEOUT | 30s }
+      lock-timeout: ${ APP_POSTGRES_LOCK_TIMEOUT | 30s }
+    redis:
+      enable: ${ APP_REDIS_ENABLE | true }
+      url: ${ APP_REDIS_URL | }
+      mode: ${ APP_REDIS_MODE | standalone } # standalone, cluster, sentinel
+      prefix-key: ${ APP_REDIS_PREFIX | iconpay-bsi }
+    mongo:
+      enable: ${ APP_MONGO_ENABLE | false } # tidak dipakai; semua log di PostgreSQL
+  server:
+    fiber:
+      enable: ${ APP_FIBER_ENABLE | true }
+      port: ${ APP_FIBER_PORT | 3000 }
+      use-sb: ${ APP_FIBER_USE_SB | true }
+  logger:
+    level: ${ APP_LOGGER_LEVEL | info }
+integrator:
+  token-expire: ${ APP_INTEGRATOR_TOKEN_EXPIRE | 15m }
+  token-secret-key: ${ APP_INTEGRATOR_TOKEN_SECRET_KEY | }
+  segment-path: ${ APP_INTEGRATOR_SEGMENT_PATH | }
+  timestamp-tolerance: ${ APP_INTEGRATOR_TIME_TOLERANCE | 5m }
+  skenario-enable: ${ APP_INTEGRATOR_SKENARIO_ENABLE | false } # true hanya untuk SIT/UAT
+payment:
+  farel-timeout: ${ APP_PAYMENT_FAREL_TIMEOUT | 8s }
+  v2-timeout: ${ APP_PAYMENT_V2_TIMEOUT | 8s }
+bsi-kelistrikan:
+  client-id: ${ APP_BSI_KELISTRIKAN_CLIENT_ID | }
+  client-secret: ${ APP_BSI_KELISTRIKAN_CLIENT_SECRET | }
+  kode-bpi: ${ APP_BSI_KELISTRIKAN_KODE_BPI | }
+  bsi-public-key: ${ APP_BSI_KELISTRIKAN_PUBLIC_KEY | }
+bsi-non-kelistrikan:
+  client-id: ${ APP_BSI_NON_KELISTRIKAN_CLIENT_ID | }
+  client-secret: ${ APP_BSI_NON_KELISTRIKAN_CLIENT_SECRET | }
+  kode-bpi: ${ APP_BSI_NON_KELISTRIKAN_KODE_BPI | }
+  bsi-public-key: ${ APP_BSI_NON_KELISTRIKAN_PUBLIC_KEY | }
+icpay-v2:
+  url: ${ APP_ICPAY_V2_URL | }
+  basic-auth: ${ APP_ICPAY_V2_BASIC_AUTH | }
+  api-key: ${ APP_ICPAY_V2_API_KEY | }
+mariadb:
+  icpay:
+    url: ${ APP_MARIADB_URL | }
+    max-open-conns: ${ APP_MARIADB_MAX_OPEN_CONNS | 20 }
+    max-idle-conns: ${ APP_MARIADB_MAX_IDLE_CONNS | 2 }
+    conn-max-lifetime: ${ APP_MARIADB_CONN_MAX_LIFETIME | 10m }

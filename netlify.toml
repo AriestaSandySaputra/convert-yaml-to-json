@@ -1,0 +1,7 @@
+[build]
+  # Tidak ada proses build; frontend berupa file statis
+  command = ""
+  publish = "public"
+
+[functions]
+  directory = "netlify/functions"

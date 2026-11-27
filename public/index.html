@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Config → JSON Converter</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @theme {
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .editor { @apply w-full h-full resize-none bg-transparent p-4 font-mono text-[13px] leading-6 text-slate-200 outline-none; }
+    .btn { @apply inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition; }
+    .tab { @apply px-3 py-1.5 text-sm rounded-md text-slate-400 hover:text-slate-200; }
+    .tab-active { @apply bg-slate-700 text-white; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-200">
+  <div class="mx-auto max-w-7xl px-4 py-6 flex flex-col gap-4 min-h-screen">
+
+    <!-- Header -->
+    <header class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 class="text-2xl font-semibold text-white">Config → JSON</h1>
+        <p class="text-sm text-slate-400">
+          Ambil semua placeholder <code class="text-emerald-400">${ VAR | default }</code> dari config YAML jadi JSON environment variable.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-4 text-sm">
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input id="typeCast" type="checkbox" class="accent-emerald-500 size-4" />
+          Ubah tipe (true/false/angka)
+        </label>
+        <label class="flex items-center gap-2">
+          Duplikat:
+          <select id="duplicate" class="rounded-md bg-slate-800 border border-slate-700 px-2 py-1">
+            <option value="first">pakai yang pertama</option>
+            <option value="last">pakai yang terakhir</option>
+          </select>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input id="autoConvert" type="checkbox" checked class="accent-emerald-500 size-4" />
+          Otomatis
+        </label>
+      </div>
+    </header>
+
+    <!-- Panels -->
+    <main class="grid flex-1 gap-4 lg:grid-cols-2">
+      <!-- Input -->
+      <section class="flex flex-col rounded-xl border border-slate-800 bg-slate-900 overflow-hidden min-h-[480px]">
+        <div class="flex items-center justify-between border-b border-slate-800 px-3 py-2">
+          <span class="text-sm font-medium text-slate-300">Input (YAML / teks)</span>
+          <div class="flex gap-2">
+            <label class="btn bg-slate-800 hover:bg-slate-700 cursor-pointer">
+              Upload
+              <input id="fileInput" type="file" accept=".yml,.yaml,.txt,.conf,.properties,text/*" class="hidden" />
+            </label>
+            <button id="sampleBtn" class="btn bg-slate-800 hover:bg-slate-700">Contoh</button>
+            <button id="clearBtn" class="btn bg-slate-800 hover:bg-slate-700">Bersihkan</button>
+          </div>
+        </div>
+        <textarea id="input" spellcheck="false" class="editor flex-1"
+          placeholder="Tempel config di sini, contoh:&#10;app:&#10;  name: ${ APP_NAME | My App }&#10;  port: ${ APP_PORT | 3000 }"></textarea>
+        <div class="border-t border-slate-800 px-3 py-2 flex justify-end">
+          <button id="convertBtn" class="btn bg-emerald-600 hover:bg-emerald-500 text-white">Convert →</button>
+        </div>
+      </section>
+
+      <!-- Output -->
+      <section class="flex flex-col rounded-xl border border-slate-800 bg-slate-900 overflow-hidden min-h-[480px]">
+        <div class="flex items-center justify-between border-b border-slate-800 px-3 py-2">
+          <div class="flex gap-1" role="tablist">
+            <button data-tab="json" class="tab tab-active">JSON</button>
+            <button data-tab="env" class="tab">.env</button>
+            <button data-tab="table" class="tab">Detail</button>
+          </div>
+          <div class="flex gap-2">
+            <button id="copyBtn" class="btn bg-slate-800 hover:bg-slate-700">Salin</button>
+            <button id="downloadBtn" class="btn bg-slate-800 hover:bg-slate-700">Download</button>
+          </div>
+        </div>
+
+        <div class="relative flex-1 overflow-auto">
+          <pre id="outJson" class="editor whitespace-pre"></pre>
+          <pre id="outEnv" class="editor whitespace-pre hidden"></pre>
+          <div id="outTable" class="hidden">
+            <table class="w-full text-left text-[13px]">
+              <thead class="sticky top-0 bg-slate-900 text-slate-400">
+                <tr class="border-b border-slate-800">
+                  <th class="px-3 py-2 font-medium w-12">Baris</th>
+                  <th class="px-3 py-2 font-medium">Variabel</th>
+                  <th class="px-3 py-2 font-medium">Default</th>
+                  <th class="px-3 py-2 font-medium">Path YAML</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody" class="font-mono"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Stats & warnings -->
+        <div class="border-t border-slate-800 px-3 py-2 text-xs text-slate-400 flex flex-wrap gap-x-4 gap-y-1">
+          <span>Variabel: <b id="statTotal" class="text-slate-200">0</b></span>
+          <span>Default kosong: <b id="statEmpty" class="text-amber-400">0</b></span>
+          <span>Duplikat: <b id="statDup" class="text-rose-400">0</b></span>
+          <span id="status" class="ml-auto"></span>
+        </div>
+        <ul id="warnings" class="hidden max-h-28 overflow-auto border-t border-slate-800 bg-amber-950/30 px-3 py-2 text-xs text-amber-300 list-disc list-inside"></ul>
+      </section>
+    </main>
+
+    <footer class="text-center text-xs text-slate-500">
+      Mendukung <code>${ VAR | default }</code>, <code>${VAR:-default}</code>, <code>${VAR:default}</code>, dan <code>${VAR}</code>. Komentar <code>#</code> diabaikan.
+    </footer>
+  </div>
+
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 rounded-md bg-emerald-600 px-4 py-2 text-sm text-white shadow-lg opacity-0 transition pointer-events-none"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
